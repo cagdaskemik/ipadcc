@@ -1,0 +1,9 @@
+work/
+dist/
+*.deb
+*.tgz
+*.dylib
+__pycache__/
+*.pyc
+.venv/
+.keychain/

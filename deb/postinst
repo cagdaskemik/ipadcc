@@ -1,0 +1,28 @@
+#!/var/jb/bin/sh
+# Sets up /voice on the first install only, so that upgrades keep the owner's choices. ipadcu switches to mobile.
+PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin
+[ "$1" = configure ] || exit 0
+was_on=/var/jb/usr/libexec/claude-code/screen-control-was-on
+show=
+if [ ! -e /var/jb/var/mobile/.claude/ipadcc-setup.json ]; then
+  ipadcu setup || echo "/voice could not be set up. After fixing that, run: ipadcu setup"
+  show=1
+fi
+if [ -e "$was_on" ]; then
+  rm -f "$was_on"
+  env -u CLAUDECODE ipadcu on > /dev/null || echo "Screen control was on before. Turn it on again with: ipadcu on"
+  show=1
+fi
+# The keeper shows the microphone button and the gold border. Claude Code and logins work without it.
+job=dev.kemik.ipadcc.keeper
+launchctl bootout system/$job > /dev/null 2>&1
+for try in 1 2 3; do   # the old one may need a moment to end
+  launchctl bootstrap system /var/jb/Library/LaunchDaemons/$job.plist > /dev/null 2>&1 && job= && break
+  sleep 1
+done
+if [ -n "$job" ]; then
+  echo "The keeper of the microphone button could not be started. The next Claude Code session tries again."
+  echo "Or as root: launchctl bootstrap system /var/jb/Library/LaunchDaemons/$job.plist"
+fi
+[ -z "$show" ] || ipadcu status
+exit 0

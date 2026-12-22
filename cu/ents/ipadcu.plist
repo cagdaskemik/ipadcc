@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>platform-application</key><true/>
+	<key>com.apple.private.security.no-container</key><true/>
+	<key>com.apple.private.security.no-sandbox</key><true/>
+	<key>com.apple.private.skip-library-validation</key><true/>
+	<!-- screen capture and overlay window -->
+	<key>com.apple.QuartzCore.displayable-context</key><true/>
+	<key>com.apple.QuartzCore.global-capture</key><true/>
+	<key>com.apple.QuartzCore.secure-mode</key><true/>
+	<key>com.apple.backboard.client</key><true/>
+	<key>com.apple.springboard.accessibility-window-hosting</key><true/>
+	<!-- which apps are on screen (Split View) -->
+	<key>com.apple.frontboardservices.display-layout-monitor</key><true/>
+	<!-- touch and key events, volume-button watch -->
+	<key>com.apple.private.hid.client.event-dispatch</key><true/>
+	<key>com.apple.private.hid.client.event-monitor</key><true/>
+	<key>com.apple.private.hid.client.service-protected</key><true/>
+	<key>com.apple.private.hid.manager.client</key><true/>
+	<!-- element tree and text entry -->
+	<key>com.apple.accessibility.api</key><true/>
+	<!-- app list and launch -->
+	<key>com.apple.private.coreservices.canmaplsdatabase</key><true/>
+	<key>com.apple.lsapplicationworkspace.rebuildappdatabases</key><false/>
+	<key>com.apple.frontboard.launchapplications</key><true/>
+	<key>com.apple.springboard.launchapplications</key><true/>
+	<key>com.apple.springboard.opensensitiveurl</key><true/>
+	<key>com.apple.private.tcc.allow</key>
+	<array><string>kTCCServiceListenEvent</string></array>
+	<key>com.apple.security.iokit-user-client-class</key>
+	<array>
+		<string>AGXDeviceUserClient</string><string>AGXSharedUserClient</string><string>AGXCommandQueue</string>
+		<string>IOSurfaceRootUserClient</string><string>IOSurfaceAcceleratorClient</string><string>IOHIDEventServiceUserClient</string>
+	</array>
+</dict>
+</plist>

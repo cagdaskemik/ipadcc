@@ -1,0 +1,19 @@
+#!/var/jb/bin/sh
+# On removal: turns screen control off, which ends running servers and restores the accessibility flag, restores the
+# /voice settings and deletes the files of ipadcu. The login (in the keychain) and the other settings of Claude Code stay.
+# There is no postrm, because dpkg would keep an entry for the removed package. An upgrade does nothing here.
+PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin
+[ "$1" = remove ] || exit 0
+ipadcu off > /dev/null || echo "The MCP server \"ipad\" is still in ~/.claude.json, remove it there."
+ipadcu unsetup || echo "The /voice settings are still in ~/.claude/settings.json and keybindings.json."
+launchctl bootout system/dev.kemik.ipadcc.keeper > /dev/null 2>&1   # also ends button and border
+killall -TERM ipadcc-keeper 2> /dev/null   # one that a session started
+killall -TERM ipadcu 2> /dev/null
+killall -TERM rec 2> /dev/null
+d=/var/mobile/Library/ipadcc-cu
+rm -f "$d/stopped" "$d/control.lock" "$d/actions.log" "$d/actions.log.1"
+rm -f "$d/button.fifo" "$d/button.lock" "$d/button.plist" "$d/button.state" "$d"/button.env*
+rm -f "$d/server.conf" "$d/server.text" "$d/server.state" "$d/server.lock" "$d/server.log" "$d/server.log.1"
+rmdir "$d" 2> /dev/null
+echo "A login stays in the iOS keychain. To delete it, install the package again and run /logout before removing it."
+exit 0

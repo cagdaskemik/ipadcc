@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+numpy==2.5.0
+# only for the tests
+unicorn==2.1.4

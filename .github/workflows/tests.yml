@@ -1,0 +1,24 @@
+# The host tests that need neither Theos nor Claude Code. Same command as on your own machine: tests/run.py
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends llvm-18
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: .venv/bin/python tests/run.py
+        env:
+          IPADCC_THEOS_BIN: /usr/lib/llvm-18/bin

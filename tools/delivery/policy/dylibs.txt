@@ -1,0 +1,5 @@
+# Reviewed LC_LOAD_DYLIB set of the pristine image (shim added separately).
+/usr/lib/libicucore.A.dylib
+/usr/lib/libresolv.9.dylib
+/usr/lib/libc++.1.dylib
+/usr/lib/libSystem.B.dylib

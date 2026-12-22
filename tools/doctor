@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""tools/doctor [-q]: can this machine build the port? Prints what to install for everything that is missing.
+
+-q prints problems only. Uses nothing but the standard library, so it works before anything is installed.
+Exit: 0 ready, 69 something is missing, 73 only disk space is missing.
+"""
+import importlib.metadata
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+THEOS_BIN = os.environ.get("IPADCC_THEOS_BIN", os.path.expanduser("~/theos/toolchain/linux/iphone/bin"))
+SDK = os.environ.get("IPADCC_SDK", os.path.expanduser("~/theos/sdks/iPhoneOS16.5.sdk"))
+NEED_MB = int(os.environ.get("IPADCC_MIN_FREE_MB", "1600"))
+APT = {"curl": "curl", "dpkg-deb": "dpkg", "flock": "util-linux"}
+# Run each tool once: Theos binaries can be there and still miss a shared library.
+THEOS_TOOLS = {"clang": ["--version"], "ld": ["-v"], "llvm-mc": ["--version"], "llvm-nm": ["--version"], "ldid": []}
+TEST_ONLY = {"unicorn"}
+
+
+def checks():
+    """Yield (name, problem or None, how to fix it)."""
+    v = sys.version_info
+    yield "python 3.12 or newer", None if v >= (3, 12) else f"this is {v.major}.{v.minor}", "install python3.12"
+    with open(os.path.join(ROOT, "requirements.txt")) as f:
+        pins = re.findall(r"^(\S+)==(\S+)$", f.read(), re.M)
+    for name, pin in pins:
+        if name in TEST_ONLY:
+            continue
+        try:
+            have = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            yield f"python module {name}", "not installed", "python3 -m pip install -r requirements.txt (in a venv)"
+        else:
+            yield f"python module {name} {have}" + ("" if have == pin else f" (tested with {pin})"), None, ""
+    for cmd, package in APT.items():
+        yield cmd, None if shutil.which(cmd) else "not found", f"sudo apt install {package}"
+    broken = []
+    for tool, args in THEOS_TOOLS.items():
+        try:
+            r = subprocess.run([os.path.join(THEOS_BIN, tool), *args], capture_output=True, text=True)
+            if r.returncode:
+                broken.append(f"{tool} does not run: {r.stderr.strip()[:200]}")
+        except OSError as e:
+            broken.append(f"{tool}: {e.strerror}")
+    yield "Theos toolchain", "; ".join(broken) or None, \
+        f"install Theos (https://theos.dev), or set IPADCC_THEOS_BIN (now {THEOS_BIN})"
+    stub = os.path.join(SDK, "usr/lib/libSystem.B.tbd")
+    yield "iPhoneOS 16.5 SDK", None if os.path.isfile(stub) else f"no {stub}", \
+        "get iPhoneOS16.5.sdk from https://github.com/theos/sdks, or set IPADCC_SDK"
+
+
+def main(argv):
+    if argv not in ([], ["-q"]):
+        print(__doc__, file=sys.stderr)
+        return 64
+    quiet, missing = bool(argv), 0
+    for name, problem, fix in checks():
+        if problem:
+            missing += 1
+            print(f"MISSING  {name}: {problem}\n         -> {fix}")
+        elif not quiet:
+            print(f"ok       {name}")
+    free = shutil.disk_usage(ROOT).free >> 20
+    if free < NEED_MB:
+        print(f"MISSING  disk space: {free} MB free in {ROOT}, a build needs {NEED_MB}")
+    elif not quiet:
+        print(f"ok       disk space, {free} MB free")
+    return 69 if missing else 73 if free < NEED_MB else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

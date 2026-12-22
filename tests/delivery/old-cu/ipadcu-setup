@@ -1,0 +1,20 @@
+#!/var/jb/bin/sh
+# ipadcu-setup on|off|status: registers the "ipad" MCP server for the mobile user in Claude Code and sets /voice up for the mic button
+# (hold mode, meta+k instead of space). Run as mobile. Options, each on|off:
+#   button      the floating mic button (default on)
+#   autosend    send the message when you stop talking for 2.5 s or tap stop, from three words on (default off)
+#   everywhere  show the button over other apps too; the words go to the Claude session used last (default off)
+set -eu
+PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin
+export HOME=${HOME:-/var/jb/var/mobile}
+[ "$(id -u)" = 501 ] || { echo "ipadcu-setup: run this as mobile" >&2; exit 1; }
+case "${1:-status}" in
+  on)  claude mcp get ipad >/dev/null 2>&1 || claude mcp add --scope user ipad -- /var/jb/usr/bin/ipadcu mcp
+       ipadcu voice on
+       echo "ipad MCP server and voice are set up. New Claude Code sessions have them." ;;
+  off) ipadcu voice off || true
+       if claude mcp get ipad >/dev/null 2>&1; then claude mcp remove --scope user ipad; fi ;;
+  status) claude mcp get ipad; ipadcu voice ;;
+  button|autosend|everywhere) case "${2:-}" in on|off) ipadcu voice "$1" "$2"; ipadcu voice ;; *) echo "usage: ipadcu-setup $1 on|off" >&2; exit 64 ;; esac ;;
+  *) echo "usage: ipadcu-setup on|off|status | button|autosend|everywhere on|off" >&2; exit 64 ;;
+esac

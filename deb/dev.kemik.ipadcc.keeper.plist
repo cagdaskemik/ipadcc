@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>dev.kemik.ipadcc.keeper</string>
+	<key>ProgramArguments</key><array><string>/var/jb/usr/libexec/claude-code/bin/ipadcc-keeper</string><string>launchd</string></array>
+	<!-- the home of Claude Code; launchd would take /var/mobile -->
+	<key>EnvironmentVariables</key><dict><key>HOME</key><string>/var/jb/var/mobile</string></dict>
+	<key>UserName</key><string>mobile</string>
+	<key>RunAtLoad</key><true/>
+	<!-- it ends with 0 only where it has no business -->
+	<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+	<key>ThrottleInterval</key><integer>1</integer>
+	<key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>

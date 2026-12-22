@@ -1,0 +1,5 @@
+# Symbols missing on iOS 16.5 that shim/ccshim.c must export; imports retargeted to the shim ordinal.
+___clear_cache
+_posix_spawn_file_actions_addfchdir
+_pthread_jit_write_protect_np
+_pthread_jit_write_protect_supported_np

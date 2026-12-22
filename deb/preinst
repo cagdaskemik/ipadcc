@@ -1,0 +1,18 @@
+#!/var/jb/bin/sh
+# Only for upgrades from releases where screen control was a package of its own, dev.kemik.ipadcc-cu. Its prerm has
+# already removed the MCP server from ~/.claude.json. Claude Code keeps backups of that file: if the newest one is less
+# than five minutes old and has the server, screen control was on, and postinst turns it on again.
+PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin
+[ -e /var/jb/usr/bin/ipadcu-setup ] || exit 0   # only the old package has this file
+home=/var/jb/var/mobile
+lib=/var/jb/usr/libexec/claude-code
+entry='"command": "/var/jb/usr/bin/ipadcu"'
+grep -qF "$entry" "$home/.claude.json" 2>/dev/null && exit 0   # still registered
+newest=
+for f in "$home"/.claude/backups/.claude.json.backup.*; do newest=$f; done   # named by time in ms
+grep -qF "$entry" "$newest" 2>/dev/null || exit 0
+seconds=${newest##*.}; seconds=${seconds%???}
+case "$seconds" in ''|*[!0-9]*) exit 0 ;; esac
+[ $(($(date +%s) - seconds)) -lt 300 ] || exit 0
+mkdir -p "$lib" && : > "$lib/screen-control-was-on"
+exit 0

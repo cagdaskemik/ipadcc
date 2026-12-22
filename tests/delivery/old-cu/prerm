@@ -1,0 +1,16 @@
+#!/var/jb/bin/sh
+# remove: end running servers (each restores the accessibility flag and takes the sign down), unregister from Claude Code, delete
+# our state. All of it here and no postrm, so dpkg keeps no leftover entry.
+PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin
+case "$1" in
+  remove|deconfigure)
+    killall -TERM ipadcu 2>/dev/null
+    killall -TERM rec 2>/dev/null
+    sudo -u mobile env HOME=/var/jb/var/mobile /var/jb/usr/bin/ipadcu-setup off >/dev/null 2>&1 ||
+      echo "ipadcu: could not unregister from Claude Code; run: claude mcp remove --scope user ipad"
+    d=/var/mobile/Library/ipadcc-cu
+    rm -f "$d/stopped" "$d/control.lock" "$d/actions.log" "$d/actions.log.1" "$d/button.fifo" "$d/button.lock" "$d/button.plist"
+    rmdir "$d" 2>/dev/null
+    ;;
+esac
+exit 0
